@@ -49,4 +49,10 @@
     <priority>0.8</priority>
   </url>
 
+  <!-- Analysis Lab -->
+  <url>
+    <loc>https://bytehub.github.io/analysis.html</loc>
+    <priority>0.9</priority>
+  </url>
+
 </urlset>
