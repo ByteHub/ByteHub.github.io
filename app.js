@@ -149,18 +149,81 @@
     var btn = $('[data-menu-toggle]');
     var nav = $('[data-mobile-nav]');
     if (!btn || !nav) return;
+    var root = DOC.documentElement;
+    var body = DOC.body;
+    var isOpen = false;
+    var savedY = 0;
+    var savedPadRight = '';
+
+    function lockPage() {
+      savedY = window.scrollY || window.pageYOffset || 0;
+      var gap = Math.max(0, window.innerWidth - root.clientWidth);
+      savedPadRight = body.style.paddingRight;
+      if (gap > 0) {
+        body.style.paddingRight = gap + 'px';
+        root.style.setProperty('--menu-scrollbar', gap + 'px');
+      }
+      // Pinning the body at the current offset is the lock that holds for a
+      // desktop mouse wheel, keyboard scrolling and iOS Safari touch alike.
+      // (overflow: hidden on body alone does not stop the page here because
+      // the layout also uses overflow-x: clip.) While open, the header switches
+      // to position: fixed in CSS so it stays pinned above the drawer.
+      body.style.position = 'fixed';
+      body.style.top = (-savedY) + 'px';
+      body.style.left = '0';
+      body.style.right = '0';
+      body.style.width = '100%';
+      root.classList.add('menu-open');
+    }
+
+    function unlockPage() {
+      root.classList.remove('menu-open');
+      root.style.removeProperty('--menu-scrollbar');
+      body.style.position = '';
+      body.style.top = '';
+      body.style.left = '';
+      body.style.right = '';
+      body.style.width = '';
+      body.style.paddingRight = savedPadRight;
+      savedPadRight = '';
+      try { window.scrollTo({ top: savedY, left: 0, behavior: 'instant' }); }
+      catch (err) { window.scrollTo(0, savedY); }
+    }
+
+    // While the drawer is open, wheel / touch scrolling is only allowed inside
+    // the drawer itself (when it has content to scroll); it never reaches the
+    // page behind it.
+    function guardScroll(e) {
+      if (!isOpen) return;
+      var target = e.target;
+      var insideDrawer = !!(target && target.closest && target.closest('[data-mobile-nav]'));
+      if (insideDrawer && nav.scrollHeight > nav.clientHeight + 1) return;
+      e.preventDefault();
+    }
+
     function setOpen(open) {
+      if (open === isOpen) return;
+      isOpen = open;
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      nav.hidden = !open;
-      DOC.body.classList.toggle('menu-open', open);
+      if (open) {
+        lockPage();
+        nav.scrollTop = 0;
+        nav.hidden = false;
+        body.classList.add('menu-open');
+      } else {
+        nav.hidden = true;
+        body.classList.remove('menu-open');
+        unlockPage();
+      }
     }
-    on(btn, 'click', function () { setOpen(btn.getAttribute('aria-expanded') !== 'true'); });
+    on(btn, 'click', function () { setOpen(!isOpen); });
     on(nav, 'click', function (e) { if (e.target.closest('a')) setOpen(false); });
     on(DOC, 'keydown', function (e) {
-      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
+      if (e.key === 'Escape' && isOpen) { setOpen(false); btn.focus(); }
     });
-    on(window, 'resize', function () { if (window.innerWidth > 960) setOpen(false); });
+    on(DOC, 'wheel', guardScroll, { passive: false });
+    on(DOC, 'touchmove', guardScroll, { passive: false });
   }
 
   function initScrollFx() {
