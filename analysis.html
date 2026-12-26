@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chess-O-Pedia Lab: shape positions in a board editor, analyse a game with a built-in engine, and compare openings using thousands of named lines and live online statistics.">
+  <meta name="theme-color" content="#1d6a4a">
+  <title>Chess-O-Pedia Lab · Editor, Game Analysis &amp; Opening Explorer</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      var theme = 'light';
+      try {
+        theme = localStorage.getItem('chessopedia-theme') || localStorage.getItem('theme') || 'light';
+      } catch (err) { /* storage unavailable */ }
+      root.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+    })();
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZQ93NX8W6J"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZQ93NX8W6J');
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="analysis.css">
+  <script src="app.js" defer></script>
+  <script src="openings-data.js" defer></script>
+  <script src="lab-engine.js" defer></script>
+  <script src="analysis.js" defer></script>
+</head>
+<body data-page="lab" class="lab-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-header>
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="Chess-O-Pedia home">
+      <span class="brand-mark" aria-hidden="true">&#9822;</span>
+      <span class="brand-text">Chess<span class="brand-dash">-O-</span>Pedia</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="index.html#chapters">Chapter map</a><a href="index.html#drills">Practice labs</a><a href="analysis.html" class="is-active" aria-current="page">Analysis lab</a></nav>
+    <div class="header-actions">
+      <span class="progress-pill" data-progress-pill><span data-header-progress>0/7</span> done</span>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false" title="Switch theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.05 8.05 0 0 1-3.37.73A8.15 8.15 0 0 1 9.08 5.49a8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36 10.14 10.14 0 0 0 22 14.05a1 1 0 0 0-.36-1.05z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+  <nav aria-label="Mobile navigation">
+    <div class="mobile-links">
+      <a href="index.html"><span>Home</span><span aria-hidden="true">&rarr;</span></a>
+      <a href="index.html#chapters"><span>Chapter map</span><span aria-hidden="true">&rarr;</span></a>
+      <a href="index.html#drills"><span>Practice labs</span><span aria-hidden="true">&rarr;</span></a>
+      <a href="analysis.html"><span>Analysis lab</span><span aria-hidden="true">&rarr;</span></a>
+    </div>
+    <ul class="mobile-chapters" aria-label="Chapters">
+      <li><a href="chapters/ch1.html" data-step="1"><span class="m-num">01</span><span>Introduction</span><span class="m-check" aria-hidden="true">&#10003;</span></a></li>
+      <li><a href="chapters/ch2.html" data-step="2"><span class="m-num">02</span><span>The Pieces</span><span class="m-check" aria-hidden="true">&#10003;</span></a></li>
+      <li><a href="chapters/ch3.html" data-step="3"><span class="m-num">03</span><span>Chess Notation</span><span class="m-check" aria-hidden="true">&#10003;</span></a></li>
+      <li><a href="chapters/ch4.html" data-step="4"><span class="m-num">04</span><span>Chess Tactics</span><span class="m-check" aria-hidden="true">&#10003;</span></a></li>
+      <li><a href="chapters/ch5.html" data-step="5"><span class="m-num">05</span><span>Opening Principles</span><span class="m-check" aria-hidden="true">&#10003;</span></a></li>
+      <li><a href="chapters/ch6.html" data-step="6"><span class="m-num">06</span><span>The Art of Trading</span><span class="m-check" aria-hidden="true">&#10003;</span></a></li>
+      <li><a href="chapters/ch7.html" data-step="7"><span class="m-num">07</span><span>Endgame Fundamentals</span><span class="m-check" aria-hidden="true">&#10003;</span></a></li>
+    </ul>
+  </nav>
+</div>
+
+<main id="main">
+  <section class="lab-hero" aria-labelledby="lab-title">
+    <div class="lab-hero-top">
+      <div class="lab-hero-copy">
+        <span class="eyebrow">Chess-O-Pedia Lab</span>
+        <h1 id="lab-title">Shape a position. Test your game. <span class="grad-text">See what works.</span></h1>
+        <p class="lede">One workbench for three connected jobs: build any position in the editor, play or import a game and let the analysis machine grade every move, and check how openings actually perform across thousands of named lines and live online master games.</p>
+      </div>
+      <span class="lab-preview-pill"><span class="lab-dot" aria-hidden="true"></span>Free interactive lab &middot; no account needed</span>
+    </div>
+    <div class="lab-hero-actions">
+      <button class="btn btn-primary" type="button" data-goto-tab="editor">Open the board editor <span aria-hidden="true">&rarr;</span></button>
+      <button class="btn btn-ghost" type="button" data-goto-tab="analysis">Analyse a game</button>
+      <button class="btn btn-ghost" type="button" data-goto-tab="openings">Explore 3,865 openings</button>
+    </div>
+    <ul class="lab-hero-facts" aria-label="What is inside">
+      <li><strong>3,865</strong><span>named openings bundled locally</span></li>
+      <li><strong>Live</strong><span>online master &amp; community stats</span></li>
+      <li><strong>In-page</strong><span>engine search &mdash; move generation, eval &amp; review</span></li>
+    </ul>
+  </section>
+
+  <div class="lab-tabs-wrap" id="lab-tabs-wrap">
+    <div class="lab-tabs" role="tablist" aria-label="Lab tools">
+      <button class="lab-tab is-active" type="button" role="tab" id="tab-editor" aria-selected="true" aria-controls="panel-editor" data-tab="editor">
+        <span class="lab-tab-num" aria-hidden="true">01</span>
+        <span class="lab-tab-text"><span class="lab-tab-title">Board editor</span><span class="lab-tab-desc">Set up or edit any position</span></span>
+      </button>
+      <button class="lab-tab" type="button" role="tab" id="tab-analysis" aria-selected="false" aria-controls="panel-analysis" data-tab="analysis" tabindex="-1">
+        <span class="lab-tab-num" aria-hidden="true">02</span>
+        <span class="lab-tab-text"><span class="lab-tab-title">Game analysis</span><span class="lab-tab-desc">Play, review &amp; grade every move</span></span>
+      </button>
+      <button class="lab-tab" type="button" role="tab" id="tab-openings" aria-selected="false" aria-controls="panel-openings" data-tab="openings" tabindex="-1">
+        <span class="lab-tab-num" aria-hidden="true">03</span>
+        <span class="lab-tab-text"><span class="lab-tab-title">Opening explorer</span><span class="lab-tab-desc">3,865 lines &amp; online results</span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="lab-main">
+    <!-- ============================== EDITOR ============================== -->
+    <section class="lab-panel is-active" id="panel-editor" role="tabpanel" aria-labelledby="tab-editor">
+      <div class="lab-layout">
+        <div class="lab-card board-card lab-board-card">
+          <div class="board-card-head">
+            <div><span class="card-kicker">Board editor</span><h2 class="board-card-title">Build the exact position</h2></div>
+            <span class="lab-tag">Click to edit</span>
+          </div>
+          <div class="board-wrap"><div class="chessboard" id="editor-board" aria-label="Editable chess board"></div></div>
+          <p class="lab-tip">Left-click with a tool to act; right-click any square to clear it. The FEN updates as you edit.</p>
+        </div>
+
+        <div class="lab-card editor-card">
+          <div class="lab-head">
+            <div><span class="card-kicker">Position setup</span><h3>Pieces, turn &amp; rights</h3></div>
+            <span class="lab-tag">Step 1</span>
+          </div>
+
+          <div class="lab-subsection">
+            <span class="lab-label">Tool &amp; piece palette</span>
+            <div class="palette" id="editor-palette" role="group" aria-label="Editor tools and pieces"></div>
+            <p class="lab-hint-text" id="editor-hint">Move tool: click a piece, then click its destination square.</p>
+          </div>
+
+          <div class="lab-field-row">
+            <div class="lab-field">
+              <span class="lab-label">Side to move</span>
+              <div class="seg" role="radiogroup" aria-label="Side to move">
+                <label><input type="radio" name="editor-turn" value="w" checked><span>White</span></label>
+                <label><input type="radio" name="editor-turn" value="b"><span>Black</span></label>
+              </div>
+            </div>
+            <div class="lab-field">
+              <span class="lab-label">En passant target</span>
+              <select class="lab-select" id="editor-ep" aria-label="En passant target square"></select>
+            </div>
+          </div>
+
+          <div class="lab-field">
+            <span class="lab-label">Castling rights</span>
+            <div class="lab-checks" role="group" aria-label="Castling rights">
+              <label class="lab-check"><input type="checkbox" data-castle="K"><span>White O-O</span></label>
+              <label class="lab-check"><input type="checkbox" data-castle="Q"><span>White O-O-O</span></label>
+              <label class="lab-check"><input type="checkbox" data-castle="k"><span>Black O-O</span></label>
+              <label class="lab-check"><input type="checkbox" data-castle="q"><span>Black O-O-O</span></label>
+            </div>
+          </div>
+
+          <div class="lab-field-row lab-field-row-3">
+            <div class="lab-field">
+              <span class="lab-label">Halfmove clock</span>
+              <input class="lab-input" id="editor-halfmove" type="number" min="0" max="999" step="1" value="0" inputmode="numeric">
+            </div>
+            <div class="lab-field">
+              <span class="lab-label">Fullmove number</span>
+              <input class="lab-input" id="editor-fullmove" type="number" min="1" max="9999" step="1" value="1" inputmode="numeric">
+            </div>
+          </div>
+
+          <div class="lab-field">
+            <label class="lab-label" for="editor-fen">FEN</label>
+            <textarea class="lab-textarea lab-mono" id="editor-fen" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="FEN position"></textarea>
+            <div class="lab-row lab-row-tight">
+              <button class="btn btn-ghost btn-sm" type="button" id="editor-load-fen">Load FEN</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="editor-copy-fen">Copy FEN</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="editor-start">Start position</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="editor-clear">Clear board</button>
+            </div>
+          </div>
+
+          <div class="lab-status" id="editor-status" role="status" aria-live="polite"></div>
+          <button class="btn btn-primary btn-block" type="button" id="editor-analyse">Analyse this position <span aria-hidden="true">&rarr;</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ANALYSIS ============================== -->
+    <section class="lab-panel" id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+      <div class="lab-layout">
+        <div class="lab-card board-card lab-board-card" id="an-board-card">
+          <div class="board-card-head">
+            <div><span class="card-kicker">Game analysis</span><h2 class="board-card-title">Play the moves on the board</h2></div>
+            <span class="board-status-pill" id="an-status">White to move</span>
+          </div>
+          <div class="eval-wrap">
+            <div class="eval-bar" id="eval-bar" role="img" aria-label="Evaluation bar: equal"><div class="eval-bar-fill" id="an-eval-bar"></div></div>
+            <div class="board-wrap"><div class="chessboard" id="an-board" aria-label="Analysis chess board"></div></div>
+          </div>
+          <div class="board-controls">
+            <button class="ctl-btn" type="button" id="an-undo" title="Take back the last move">&#8630; Undo</button>
+            <button class="ctl-btn" type="button" id="an-flip" title="Flip board orientation">&#8645; Flip</button>
+            <button class="ctl-btn" type="button" id="an-hint" title="Show the engine's preferred move">&#9733; Hint</button>
+            <button class="ctl-btn" type="button" id="an-reset" title="Reset to the starting position of this game">&#8635; Reset</button>
+          </div>
+          <p class="lab-tip">Click a piece and then its destination to play either side. Use <strong>Undo</strong> to take a move back, or pick an engine opponent on the right to play a full game. Arrow keys step through the moves.</p>
+        </div>
+
+        <div class="an-side">
+          <div class="lab-card engine-card" id="engine-card">
+            <div class="lab-head">
+              <div><span class="card-kicker">Analysis machine</span><h3>Evaluation &amp; best line</h3></div>
+              <span class="engine-state" id="an-engine-state">Starting</span>
+            </div>
+            <div class="an-eval-row">
+              <div class="eval-big" id="an-eval">0.00</div>
+              <div class="an-verdict" id="an-verdict">Load a position or make a move to begin.</div>
+            </div>
+            <div class="bestline" id="an-bestline">Best line will appear here.</div>
+            <div class="an-meta" id="an-meta">Depth &mdash; &middot; &mdash; nodes &middot; &mdash; ms</div>
+
+            <div class="verdict-card" id="an-verdict-card" data-tone="neutral">
+              <div class="verdict-top">
+                <span class="verdict-badge" id="an-verdict-badge">Move verdict</span>
+                <span class="verdict-move" id="an-verdict-move"></span>
+              </div>
+              <p class="verdict-text" id="an-verdict-text">Play a move and the engine will tell you how good it was and what it preferred instead.</p>
+            </div>
+
+            <div class="lab-field">
+              <label class="lab-label" for="an-opponent">Engine opponent</label>
+              <select class="lab-select" id="an-opponent">
+                <option value="off">Off &mdash; I play both sides</option>
+                <option value="b">Engine plays Black</option>
+                <option value="w">Engine plays White</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="lab-card pgn-card">
+            <details class="pgn-details" id="an-pgn-details">
+              <summary>Import a game from PGN, or load a demo</summary>
+              <div class="lab-field">
+                <label class="lab-label" for="an-pgn">Paste PGN moves (headers optional)</label>
+                <textarea class="lab-textarea lab-mono" id="an-pgn" rows="4" spellcheck="false" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 ..."></textarea>
+              </div>
+              <div class="lab-row lab-row-tight">
+                <button class="btn btn-primary btn-sm" type="button" id="an-import">Import &amp; analyse</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="an-demo">Load demo game</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="an-copy-pgn">Copy current PGN</button>
+              </div>
+              <div class="lab-status" id="an-pgn-status" role="status" aria-live="polite"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-card review-card" id="review-card">
+        <div class="review-head">
+          <div>
+            <span class="card-kicker">Game review</span>
+            <h3>Grade every move &amp; find the turning points</h3>
+            <p class="lab-desc">Run the engine through the whole game to get accuracy scores, a move-by-move verdict, an evaluation graph and the moment the game swung.</p>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-primary" type="button" id="btn-review">Review game</button>
+            <button class="btn btn-ghost" type="button" id="btn-cancel-review" hidden>Stop review</button>
+          </div>
+        </div>
+        <div class="lab-status" id="review-progress" role="status" aria-live="polite">Play a few moves or import a game, then press Review game.</div>
+        <div class="review-summary" id="review-summary" hidden></div>
+        <div class="eval-graph" id="eval-graph"><div class="graph-empty">The evaluation graph appears after a game review.</div></div>
+        <div class="rv-moves" id="move-list" aria-label="Moves in this game"></div>
+        <div class="legend" aria-label="Move classification legend">
+          <span class="cls-best"><i></i>Best</span>
+          <span class="cls-excellent"><i></i>Excellent</span>
+          <span class="cls-good"><i></i>Good</span>
+          <span class="cls-inaccuracy"><i></i>Inaccuracy</span>
+          <span class="cls-mistake"><i></i>Mistake</span>
+          <span class="cls-blunder"><i></i>Blunder</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== OPENINGS ============================== -->
+    <section class="lab-panel" id="panel-openings" role="tabpanel" aria-labelledby="tab-openings" hidden>
+      <div class="lab-layout op-layout" id="op-explorer">
+        <div class="lab-card board-card lab-board-card" id="op-board-card">
+          <div class="board-card-head">
+            <div><span class="card-kicker">Opening explorer</span><h2 class="board-card-title">Walk through an opening</h2></div>
+            <button class="ctl-btn" type="button" id="op-flip" title="Flip board orientation">&#8645; Flip</button>
+          </div>
+          <div class="board-wrap"><div class="chessboard" id="op-board" aria-label="Opening explorer chess board"></div></div>
+          <div class="board-controls op-controls">
+            <button class="ctl-btn" type="button" id="op-start" title="Back to the starting position">&#9198; Start</button>
+            <button class="ctl-btn" type="button" id="op-back" title="Take back one move">&#9664; Back</button>
+            <button class="ctl-btn" type="button" id="op-forward" title="Replay the next move" disabled>Forward &#9654;</button>
+          </div>
+          <div class="op-line" id="op-line" aria-label="Current opening line"></div>
+          <div class="op-title">
+            <div class="op-title-row">
+              <span class="eco-pill" id="op-opening-eco">Start</span>
+              <h3 id="op-opening-name">Starting position</h3>
+            </div>
+            <p class="op-opening-meta" id="op-opening-meta">Pick a move from the online table or explore an opening from the catalogue below.</p>
+          </div>
+          <div class="lab-row lab-row-tight">
+            <button class="btn btn-primary btn-sm" type="button" id="op-analyse">Analyse this line <span aria-hidden="true">&rarr;</span></button>
+            <button class="btn btn-ghost btn-sm" type="button" id="op-edit">Edit this position</button>
+          </div>
+        </div>
+
+        <div class="op-side">
+          <div class="lab-card op-stats-card">
+            <div class="lab-head">
+              <div><span class="card-kicker">How it works online</span><h3>Results from this position</h3></div>
+              <span class="source-badge" id="op-source-badge" data-state="idle">Ready</span>
+            </div>
+
+            <div class="op-summary" id="op-summary">
+              <div class="op-summary-main">
+                <span class="lab-label">Games in database</span>
+                <strong class="op-games" id="op-games">&mdash;</strong>
+                <span class="op-total-label" id="op-total-label">Waiting for the online explorer</span>
+              </div>
+              <div class="op-summary-side">
+                <span class="lab-label">White score</span>
+                <strong class="op-score" id="op-score">&mdash;</strong>
+                <span class="op-total-label">wins + &frac12; draws</span>
+              </div>
+            </div>
+            <div class="stack-bar" id="op-summary-bar" role="img" aria-label="White wins, draws and Black wins"><span class="sw" style="width:33.33%"></span><span class="sd" style="width:33.33%"></span><span class="sb" style="width:33.34%"></span></div>
+            <div class="stat-pcts" id="op-summary-pcts"><span><i class="dot dot-w"></i>White &mdash;</span><span><i class="dot dot-d"></i>Draw &mdash;</span><span><i class="dot dot-b"></i>Black &mdash;</span></div>
+            <div class="an-meta" id="op-stats-meta">No online request made yet.</div>
+
+            <div class="op-moves-head">
+              <span class="lab-label">Most-played continuations</span>
+              <span class="op-moves-legend">Move &middot; games &amp; W/D/B &middot; White score</span>
+            </div>
+            <div class="op-moves" id="op-moves"></div>
+            <div class="lab-status" id="op-status" role="status" aria-live="polite"></div>
+            <button class="btn btn-ghost btn-sm" type="button" id="op-retry" hidden>Retry online lookup</button>
+
+            <details class="source-settings" id="op-settings">
+              <summary>Online data source &amp; token settings</summary>
+              <p class="source-note"><strong>Masters database</strong> works without login and covers over 3 million master games. For the much larger <strong>Lichess community database</strong>, paste a personal Lichess API token below. Create one at <code>lichess.org/account/oauth/token</code> (no special scope is needed). It is stored only in this browser and sent only to <code>explorer.lichess.org</code>.</p>
+              <div class="lab-field">
+                <label class="lab-label" for="op-token">Lichess API token (optional)</label>
+                <input class="lab-input" id="op-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste token to unlock community stats">
+              </div>
+              <div class="lab-row lab-row-tight">
+                <button class="btn btn-primary btn-sm" type="button" id="op-token-save">Save token</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="op-token-clear">Clear token</button>
+              </div>
+              <p class="source-note" id="op-token-state">Using the masters database (no token saved).</p>
+              <div class="lab-field-row">
+                <div class="lab-field">
+                  <label class="lab-label" for="op-speed">Time controls (community)</label>
+                  <select class="lab-select" id="op-speed" disabled>
+                    <option value="blitz,rapid,classical">Blitz + Rapid + Classical</option>
+                    <option value="blitz">Blitz</option>
+                    <option value="rapid">Rapid</option>
+                    <option value="classical">Classical</option>
+                    <option value="bullet,blitz,rapid,classical">Bullet + Blitz + Rapid + Classical</option>
+                  </select>
+                </div>
+                <div class="lab-field">
+                  <label class="lab-label" for="op-rating">Rating groups (community)</label>
+                  <select class="lab-select" id="op-rating" disabled>
+                    <option value="0,1000,1200,1400,1600,1800,2000,2200,2500">All ratings</option>
+                    <option value="1600,1800,2000,2200,2500">1600 and above</option>
+                    <option value="2000,2200,2500">2000 and above</option>
+                    <option value="2200,2500">2200 and above</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-card catalog-card" id="catalog-card">
+        <div class="catalog-head">
+          <div>
+            <span class="card-kicker">Opening catalogue</span>
+            <h3>Search 3,865 named openings</h3>
+            <p class="lab-desc">Every line from the free <a href="https://github.com/lichess-org/chess-openings" target="_blank" rel="noopener">lichess-org/chess-openings</a> set (CC0), bundled with this page so search works offline. Pick <strong>Explore</strong> to load a line on the board and pull its live online results.</p>
+          </div>
+          <span class="lab-tag" id="catalog-total-tag">3,865 openings</span>
+        </div>
+        <div class="catalog-controls">
+          <div class="lab-field catalog-search-field">
+            <label class="lab-label" for="catalog-search">Search by name, ECO or moves</label>
+            <input class="lab-input" id="catalog-search" type="search" placeholder="e.g. Sicilian, Najdorf, C50, 1. d4 Nf6" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="lab-field">
+            <label class="lab-label" for="catalog-eco">ECO family</label>
+            <select class="lab-select" id="catalog-eco">
+              <option value="ALL">All ECO codes</option>
+              <option value="A">A &mdash; Flank &amp; irregular</option>
+              <option value="B">B &mdash; Semi-open (non-c)</option>
+              <option value="C">C &mdash; Open games</option>
+              <option value="D">D &mdash; Closed &amp; semi-closed</option>
+              <option value="E">E &mdash; Indian defences</option>
+            </select>
+          </div>
+          <div class="lab-field">
+            <label class="lab-label" for="catalog-sort">Sort by</label>
+            <select class="lab-select" id="catalog-sort">
+              <option value="eco">ECO code (A to E)</option>
+              <option value="name">Opening name (A to Z)</option>
+              <option value="short">Shortest lines first</option>
+              <option value="long">Longest lines first</option>
+            </select>
+          </div>
+        </div>
+        <div class="quick-chips" id="catalog-quick" aria-label="Popular opening searches">
+          <button class="quick-chip" type="button" data-query="Italian Game">Italian Game</button>
+          <button class="quick-chip" type="button" data-query="Sicilian Defense">Sicilian Defense</button>
+          <button class="quick-chip" type="button" data-query="Ruy Lopez">Ruy Lopez</button>
+          <button class="quick-chip" type="button" data-query="Queen's Gambit">Queen's Gambit</button>
+          <button class="quick-chip" type="button" data-query="King's Indian">King's Indian</button>
+          <button class="quick-chip" type="button" data-query="Caro-Kann">Caro-Kann</button>
+          <button class="quick-chip" type="button" data-query="French Defense">French Defense</button>
+          <button class="quick-chip" type="button" data-query="London System">London System</button>
+        </div>
+        <div class="cat-list">
+          <div class="cat-row cat-head" aria-hidden="true"><span>ECO</span><span>Opening</span><span>Moves</span><span></span></div>
+          <div id="catalog-list"></div>
+          <div class="cat-empty" id="catalog-empty" hidden>No openings match that search. Try a shorter phrase or reset the ECO filter.</div>
+        </div>
+        <div class="cat-pager">
+          <button class="btn btn-ghost btn-sm" type="button" id="catalog-prev">&#9664; Previous</button>
+          <span class="cat-page-info" id="catalog-page-info">Loading&hellip;</span>
+          <button class="btn btn-ghost btn-sm" type="button" id="catalog-next">Next &#9654;</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner lab-footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="index.html" aria-label="Chess-O-Pedia home">
+        <span class="brand-mark" aria-hidden="true">&#9822;</span>
+        <span class="brand-text">Chess<span class="brand-dash">-O-</span>Pedia</span>
+      </a>
+      <p>The Chess-O-Pedia lab: board editor, game analysis and opening explorer in one page. Built with plain HTML, CSS and JavaScript &mdash; no libraries.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Course</h3>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#chapters">Chapter map</a></li>
+        <li><a href="chapters/ch1.html">Start Chapter 1</a></li>
+        <li><a href="chapters/ch5.html">Opening principles</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h3>About the lab</h3>
+      <p>Opening names &amp; lines: lichess-org/chess-openings (CC0). Online results: Lichess opening explorer (masters anonymously; community database with your own token). The engine and catalogue run in your browser.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; <span data-year>2026</span> Chess-O-Pedia</span>
+    <span>Runs in your browser &middot; free to use</span>
+  </div>
+</footer>
+
+<div class="promo-pop" id="promo-pop" hidden>
+  <div class="promo-card" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+    <span class="card-kicker">Promotion</span>
+    <h3 id="promo-title">Choose a piece</h3>
+    <div class="promo-options" id="promo-options"></div>
+    <button class="btn btn-ghost btn-sm" type="button" id="promo-cancel">Cancel</button>
+  </div>
+</div>
+</body>
+</html>
